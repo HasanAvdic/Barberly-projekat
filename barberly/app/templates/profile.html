@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Profil — Barberly{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Moj profil</h1>
+    </div>
+
+    <div class="card" style="max-width: 520px;">
+        <form method="POST" action="{{ url_for('auth.profile') }}">
+            <div class="field">
+                <label>Korisničko ime</label>
+                <input type="text" value="{{ user.username }}" disabled class="input--disabled">
+            </div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required value="{{ user.email }}">
+            </div>
+            <div class="field">
+                <label for="phone">Telefon</label>
+                <input type="tel" id="phone" name="phone" value="{{ user.phone }}" placeholder="061 234 567">
+            </div>
+
+            <hr class="divider">
+            <p class="muted" style="margin-bottom: 0.8rem; font-size: 0.85rem;">
+                Ostavite prazno ako ne želite mijenjati lozinku.
+            </p>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="new_password">Nova lozinka</label>
+                    <input type="password" id="new_password" name="new_password">
+                </div>
+                <div class="field">
+                    <label for="confirm_password">Potvrda</label>
+                    <input type="password" id="confirm_password" name="confirm_password">
+                </div>
+            </div>
+            <button type="submit" class="btn btn--primary">Sačuvaj izmjene</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

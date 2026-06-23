@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Izmjena termina — Barberly{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Izmjena termina</h1>
+        <a href="{{ url_for('client.dashboard') }}" class="btn btn--outline btn--sm">← Nazad</a>
+    </div>
+
+    <div class="card card--accent" style="margin-bottom: 1.5rem;">
+        <span class="muted" style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Trenutni termin</span>
+        <p style="margin-top:0.3rem;"><strong>{{ booking.service_name }}</strong> · {{ booking.booking_date }} · {{ booking.start_time }}–{{ booking.end_time }}</p>
+    </div>
+
+    <form method="GET" action="{{ url_for('client.edit', booking_id=booking.id) }}">
+        <div class="service-grid">
+            {% for key, svc in services.items() %}
+            <label class="service-pill {% if selected_service == key %}service-pill--active{% endif %}">
+                <input type="radio" name="service" value="{{ key }}"
+                       {% if selected_service == key %}checked{% endif %}
+                       onchange="this.form.submit()">
+                <span class="service-pill__icon">
+                    {% if key == 'haircut' %}✂{% elif key == 'beard' %}🪒{% else %}💈{% endif %}
+                </span>
+                <span class="service-pill__name">{{ svc.name }}</span>
+                <span class="service-pill__meta">{{ svc.duration }} min · {{ svc.price }} KM</span>
+            </label>
+            {% endfor %}
+        </div>
+
+        <div class="chip-scroll">
+            {% for d in date_options %}
+            <label class="chip {% if selected_date == d.value %}chip--active{% endif %}
+                          {% if d.is_today %}chip--today{% endif %}">
+                <input type="radio" name="date" value="{{ d.value }}"
+                       {% if selected_date == d.value %}checked{% endif %}
+                       onchange="this.form.submit()">
+                {{ d.label }}
+            </label>
+            {% endfor %}
+        </div>
+    </form>
+
+    {% if slots %}
+    <div class="slot-grid">
+        {% for slot in slots %}
+        <form method="POST" action="{{ url_for('client.edit', booking_id=booking.id) }}" class="slot-form">
+            <input type="hidden" name="service" value="{{ selected_service }}">
+            <input type="hidden" name="date" value="{{ selected_date }}">
+            <input type="hidden" name="time" value="{{ slot }}">
+            <input type="hidden" name="note" value="{{ booking.note }}">
+            <button type="submit" class="slot"
+                    onclick="return confirm('Premjestiti na {{ selected_date }} u {{ slot }}?')">{{ slot }}</button>
+        </form>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty"><p>Nema dostupnih termina za ovaj datum.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Barberly{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    {% if session.get('user_id') %}
+    <nav class="navbar">
+        <a href="{{ url_for('auth.index') }}" class="nav-brand">
+            <span class="brand-pole"></span>
+            <span class="brand-name">barberly</span>
+        </a>
+        <div class="nav-links">
+            {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('admin.dashboard') }}" class="nav-link">Raspored</a>
+                <a href="{{ url_for('admin.services') }}" class="nav-link">Usluge</a>
+            {% else %}
+                <a href="{{ url_for('client.dashboard') }}" class="nav-link">Termini</a>
+            {% endif %}
+            <a href="{{ url_for('auth.profile') }}" class="nav-link">
+                <span class="avatar">{{ session.username[0]|upper }}</span>
+                {{ session.username }}
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="nav-link nav-link--muted">Odjava</a>
+        </div>
+    </nav>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container" id="flashContainer">
+            {% for category, message in messages %}
+            <div class="flash flash--{{ category }}">
+                <span>{{ message }}</span>
+                <button class="flash-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const flashes = document.querySelectorAll('.flash');
+        flashes.forEach(function(flash, i) {
+            setTimeout(function() {
+                flash.style.opacity = '0';
+                flash.style.transform = 'translateY(-10px)';
+                setTimeout(function() { flash.remove(); }, 300);
+            }, 4000 + i * 500);
+        });
+    });
+    </script>
+
+</body>
+</html>

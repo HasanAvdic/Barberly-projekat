@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Registracija — Barberly{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-pole brand-pole--lg"></div>
+            <h1 class="auth-title">barberly</h1>
+            <p class="auth-sub">Kreirajte svoj račun</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm">
+            <div class="field">
+                <label for="username">Korisničko ime</label>
+                <input type="text" id="username" name="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required placeholder="vas@email.com">
+            </div>
+            <div class="field">
+                <label for="phone">Telefon <span style="color:var(--crimson);">*</span></label>
+                <input type="tel" id="phone" name="phone" required
+                       placeholder="06X XXX XXX" pattern="[\d\s\+\-\(\)]{9,15}"
+                       title="BH broj telefona (npr. 061 234 567)">
+                <span class="field-hint">BH format: 06X XXX XXX ili +387 6X XXX XXX</span>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="password">Lozinka</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="field">
+                    <label for="confirm">Potvrda</label>
+                    <input type="password" id="confirm" name="confirm" required>
+                </div>
+            </div>
+            <input type="hidden" name="terms" id="termsInput" value="">
+            <button type="button" class="btn btn--primary btn--full" onclick="showTerms()">Registracija</button>
+        </form>
+
+        <p class="auth-footer">
+            Već imate račun? <a href="{{ url_for('auth.login') }}">Prijavite se</a>
+        </p>
+    </div>
+</div>
+
+<!-- Terms -->
+<div id="termsModal" class="modal" style="display:none;">
+    <div class="modal__body">
+        <h3>Uslovi korištenja</h3>
+        <div class="terms-text">
+            <p>Registracijom na platformu <strong>Barberly</strong>, pod punom krivičnom
+            i materijalnom odgovornošću, potvrđujem sljedeće:</p>
+
+            <p><strong>1. Odgovorno korištenje</strong><br>
+            Obavezujem se da ću aplikaciju koristiti isključivo za zakazivanje legitimnih
+            termina i neću zloupotrebljavati mogućnost rezervacije.</p>
+
+            <p><strong>2. Poštivanje termina</strong><br>
+            Razumijem da je svaki zakazani termin obaveza i da ću se pojaviti u
+            zakazano vrijeme ili pravovremeno otkazati termin.</p>
+
+            <p><strong>3. Tačnost podataka</strong><br>
+            Podaci koje unosim (ime, email, telefon) su tačni i služe za
+            identifikaciju i kontakt u vezi zakazanih termina.</p>
+
+            <p><strong>4. Zabrana zloupotrebe</strong><br>
+            Neću namjerno zauzimati termine bez namjere dolaska, kreirati lažne
+            račune ili na bilo koji način ometati rad frizerskog salona.</p>
+
+            <p><strong>5. Pravo uskraćivanja usluge</strong><br>
+            Salon zadržava pravo da uskrati uslugu korisnicima koji krše ove uslove.</p>
+        </div>
+        <div class="modal__actions">
+            <button class="btn btn--outline" onclick="closeTerms()">Odbijam</button>
+            <button class="btn btn--primary" onclick="acceptTerms()">Prihvatam</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function showTerms() {
+    const form = document.getElementById('registerForm');
+    // Basic client-side check before showing terms
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    document.getElementById('termsModal').style.display = 'flex';
+}
+function closeTerms() {
+    document.getElementById('termsModal').style.display = 'none';
+}
+function acceptTerms() {
+    document.getElementById('termsInput').value = '1';
+    document.getElementById('registerForm').submit();
+}
+document.getElementById('termsModal').addEventListener('click', function(e) {
+    if (e.target === this) closeTerms();
+});
+</script>
+{% endblock %}

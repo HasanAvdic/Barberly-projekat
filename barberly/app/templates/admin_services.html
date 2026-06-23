@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Usluge — Barberly{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <div class="page-header"><h1>Upravljanje uslugama</h1></div>
+
+    <div class="card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem;">Dodaj novu uslugu</h3>
+        <form method="POST" action="{{ url_for('admin.add_service') }}">
+            <div class="field-row field-row--4">
+                <div class="field">
+                    <label for="key">Ključ</label>
+                    <input type="text" id="key" name="key" required placeholder="npr. fade">
+                </div>
+                <div class="field">
+                    <label for="name">Naziv</label>
+                    <input type="text" id="name" name="name" required placeholder="npr. Fade šišanje">
+                </div>
+                <div class="field">
+                    <label for="duration">Trajanje (min)</label>
+                    <input type="number" id="duration" name="duration" required min="5" step="5" value="30">
+                </div>
+                <div class="field">
+                    <label for="price">Cijena (KM)</label>
+                    <input type="number" id="price" name="price" required min="0" step="0.5" value="15">
+                </div>
+            </div>
+            <button type="submit" class="btn btn--primary">Dodaj uslugu</button>
+        </form>
+    </div>
+
+    <h2 style="margin-bottom: 1rem;">Trenutne usluge</h2>
+    <div class="booking-list">
+        {% for key, svc in services.items() %}
+        <div class="booking-row {% if not svc.active %}booking-row--cancelled{% endif %}">
+            <form method="POST" action="{{ url_for('admin.edit_service', service_id=svc.id) }}" class="svc-edit">
+                <div class="svc-edit__fields">
+                    <input type="text" value="{{ svc.key }}" disabled class="input--disabled input--sm" style="max-width:100px;">
+                    <input type="text" name="name" value="{{ svc.name }}" class="input--sm">
+                    <input type="number" name="duration" value="{{ svc.duration }}" min="5" step="5" class="input--sm" style="max-width:70px;">
+                    <input type="number" name="price" value="{{ svc.price }}" min="0" step="0.5" class="input--sm" style="max-width:70px;">
+                    <label class="check-label">
+                        <input type="checkbox" name="active" {% if svc.active %}checked{% endif %}>
+                        Aktivna
+                    </label>
+                </div>
+                <div class="svc-edit__actions">
+                    <button type="submit" class="btn btn--primary btn--sm">Sačuvaj</button>
+                    <button type="button" class="btn btn--danger btn--sm"
+                            onclick="if(confirm('Obrisati?')) document.getElementById('del-{{ svc.id }}').submit()">Obriši</button>
+                </div>
+            </form>
+            <form id="del-{{ svc.id }}" method="POST"
+                  action="{{ url_for('admin.delete_service', service_id=svc.id) }}" style="display:none;"></form>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

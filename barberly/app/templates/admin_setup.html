@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Postavljanje računa — Barberly{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-pole brand-pole--lg"></div>
+            <h1 class="auth-title">barberly</h1>
+            <p class="auth-sub">Postavite nove login podatke za admin račun</p>
+        </div>
+
+        <div class="notice notice--warning">
+            Iz sigurnosnih razloga, morate promijeniti defaultno korisničko ime i lozinku.
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.admin_setup') }}">
+            <div class="field">
+                <label for="username">Novo korisničko ime</label>
+                <input type="text" id="username" name="username" required autofocus
+                       placeholder="Min. 3 karaktera (ne 'admin')">
+            </div>
+            <div class="field">
+                <label for="password">Nova lozinka</label>
+                <input type="password" id="password" name="password" required
+                       placeholder="Min. 6 karaktera">
+            </div>
+            <div class="field">
+                <label for="confirm">Potvrda lozinke</label>
+                <input type="password" id="confirm" name="confirm" required>
+            </div>
+            <button type="submit" class="btn btn--primary btn--full">Sačuvaj i nastavi</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

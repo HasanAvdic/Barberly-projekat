@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}Raspored — Barberly{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Stats -->
+    <div class="stat-row">
+        <div class="stat-card">
+            <div class="stat-card__num">{{ stats.today }}</div>
+            <div class="stat-card__label">Danas</div>
+        </div>
+        <div class="stat-card stat-card--accent">
+            <div class="stat-card__num">{{ stats.pending }}</div>
+            <div class="stat-card__label">Na čekanju</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card__num">{{ stats.week }}</div>
+            <div class="stat-card__label">Ova sedmica</div>
+        </div>
+    </div>
+
+    <!-- Date nav -->
+    <div class="page-header"><h1>Raspored</h1></div>
+
+    <div class="chip-scroll">
+        {% for d in date_options %}
+        <a href="{{ url_for('admin.dashboard', date=d.value, status=status_filter, q=search_query) }}"
+           class="chip {% if view_date == d.value %}chip--active{% endif %}
+                  {% if d.is_today %}chip--today{% endif %}
+                  {% if not d.is_workday %}chip--off{% endif %}">
+            {{ d.label }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Search & filter -->
+    <form method="GET" action="{{ url_for('admin.dashboard') }}" class="filter-bar">
+        <input type="hidden" name="date" value="{{ view_date }}">
+        <input type="text" name="q" value="{{ search_query }}" class="filter-bar__input"
+               placeholder="Pretraži klijenta...">
+        <select name="status" class="filter-bar__select" onchange="this.form.submit()">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Svi statusi</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Na čekanju</option>
+            <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Odobreno</option>
+            <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Otkazano</option>
+        </select>
+        <button type="submit" class="btn btn--primary btn--sm">Traži</button>
+        {% if search_query or status_filter != 'all' %}
+        <a href="{{ url_for('admin.dashboard', date=view_date) }}" class="btn btn--outline btn--sm">Reset</a>
+        {% endif %}
+    </form>
+
+    <!-- Booking list (directly under search) -->
+    {% if bookings %}
+    <div class="page-header">
+        <h2>Termini za {{ view_date }}
+            {% if search_query %}<span class="badge badge--info">{{ search_query }}</span>{% endif %}
+        </h2>
+    </div>
+    <div class="booking-list" style="margin-bottom: 2rem;">
+        {% for b in bookings %}
+        <div class="booking-row booking-row--{{ b.status }}">
+            <div class="booking-row__info">
+                <strong>{{ b.service_name }}</strong>
+                <span class="muted">{{ b.start_time }}–{{ b.end_time }} · {{ b.username }}{% if b.phone %} · {{ b.phone }}{% endif %} · {{ b.price }} KM</span>
+                {% if b.note %}<span class="muted">📝 {{ b.note }}</span>{% endif %}
+            </div>
+            <div class="booking-row__actions">
+                <span class="badge badge--{{ b.status }}">
+                    {% if b.status == 'pending' %}Na čekanju
+                    {% elif b.status == 'approved' %}Odobreno
+                    {% else %}Otkazano{% endif %}
+                </span>
+                {% if b.status == 'pending' %}
+                <form method="POST" action="{{ url_for('admin.approve', booking_id=b.id) }}"><button class="btn btn--primary btn--sm">Odobri</button></form>
+                {% endif %}
+                {% if b.status != 'cancelled' %}
+                <form method="POST" action="{{ url_for('admin.cancel', booking_id=b.id) }}"><button class="btn btn--danger btn--sm" onclick="return confirm('Otkazati?')">Otkaži</button></form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% elif search_query or status_filter != 'all' %}
+    <div class="empty" style="margin-bottom: 2rem;"><p>Nema rezultata za ovu pretragu.</p></div>
+    {% endif %}
+
+    <!-- Timeline -->
+    {% if timeline %}
+    <div class="page-header"><h2>Dnevni pregled</h2></div>
+    <div class="timeline">
+        {% set ns = namespace(last_id=None) %}
+        {% for slot in timeline %}
+        <div class="tl-row {% if slot.booking %}tl-row--booked{% endif %}">
+            <div class="tl-time">{{ slot.time }}</div>
+            <div class="tl-cell">
+                {% if slot.booking and slot.booking.id != ns.last_id %}
+                    {% set ns.last_id = slot.booking.id %}
+                    <div class="tl-booking tl-booking--{{ slot.booking.status }}">
+                        <div class="tl-booking__top">
+                            <strong>{{ slot.booking.service_name }}</strong>
+                            <span class="badge badge--{{ slot.booking.status }}">
+                                {% if slot.booking.status == 'pending' %}Na čekanju
+                                {% elif slot.booking.status == 'approved' %}Odobreno{% endif %}
+                            </span>
+                        </div>
+                        <span class="muted">{{ slot.booking.username }}{% if slot.booking.phone %} · {{ slot.booking.phone }}{% endif %} · {{ slot.booking.start_time }}–{{ slot.booking.end_time }}</span>
+                        <div class="tl-booking__actions">
+                            {% if slot.booking.status == 'pending' %}
+                            <form method="POST" action="{{ url_for('admin.approve', booking_id=slot.booking.id) }}">
+                                <button class="btn btn--primary btn--sm">Odobri</button>
+                            </form>
+                            {% endif %}
+                            {% if slot.booking.status != 'cancelled' %}
+                            <form method="POST" action="{{ url_for('admin.cancel', booking_id=slot.booking.id) }}">
+                                <button class="btn btn--danger btn--sm" onclick="return confirm('Otkazati?')">Otkaži</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% elif slot.booking %}
+                    <div class="tl-cont"></div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty"><p>Neradni dan — uživajte!</p></div>
+    {% endif %}
+
+</div>
+{% endblock %}

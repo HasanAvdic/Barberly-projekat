@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Prijava — Barberly{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-pole brand-pole--lg"></div>
+            <h1 class="auth-title">barberly</h1>
+            <p class="auth-sub">Prijavite se na svoj račun</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="field">
+                <label for="username">Korisničko ime</label>
+                <input type="text" id="username" name="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Lozinka</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn--primary btn--full">Prijava</button>
+        </form>
+
+        <p class="auth-footer">
+            Nemate račun? <a href="{{ url_for('auth.register') }}">Registrujte se</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

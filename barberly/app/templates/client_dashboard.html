@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Termini — Barberly{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <div class="page-header">
+        <h1>Rezervišite termin</h1>
+    </div>
+
+    <form method="GET" action="{{ url_for('client.dashboard') }}">
+        <!-- Services -->
+        <div class="service-grid">
+            {% for key, svc in services.items() %}
+            <label class="service-pill {% if selected_service == key %}service-pill--active{% endif %}">
+                <input type="radio" name="service" value="{{ key }}"
+                       {% if selected_service == key %}checked{% endif %}
+                       onchange="this.form.submit()">
+                <span class="service-pill__icon">
+                    {% if key == 'haircut' %}✂{% elif key == 'beard' %}🪒{% else %}💈{% endif %}
+                </span>
+                <span class="service-pill__name">{{ svc.name }}</span>
+                <span class="service-pill__meta">{{ svc.duration }} min · {{ svc.price }} KM</span>
+            </label>
+            {% endfor %}
+        </div>
+
+        <!-- Dates -->
+        <div class="chip-scroll">
+            {% for d in date_options %}
+            <label class="chip {% if selected_date == d.value %}chip--active{% endif %}
+                          {% if d.is_today %}chip--today{% endif %}">
+                <input type="radio" name="date" value="{{ d.value }}"
+                       {% if selected_date == d.value %}checked{% endif %}
+                       onchange="this.form.submit()">
+                {{ d.label }}
+            </label>
+            {% endfor %}
+        </div>
+    </form>
+
+    <!-- Slots -->
+    {% if has_active %}
+    <div class="notice notice--warning">
+        Već imate aktivan termin. Otkažite ili sačekajte postojeći prije nove rezervacije.
+    </div>
+    {% elif slots %}
+    <div class="slot-grid">
+        {% for slot in slots %}
+        <form method="POST" action="{{ url_for('client.book') }}" class="slot-form">
+            <input type="hidden" name="service" value="{{ selected_service }}">
+            <input type="hidden" name="date" value="{{ selected_date }}">
+            <input type="hidden" name="time" value="{{ slot }}">
+            <button type="button" class="slot" onclick="openModal(this)">{{ slot }}</button>
+        </form>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <p>Nema dostupnih termina za ovaj datum.</p>
+    </div>
+    {% endif %}
+
+    <!-- My bookings -->
+    {% if my_bookings %}
+    <div class="page-header" style="margin-top: 2.5rem;">
+        <h2>Moji termini</h2>
+    </div>
+
+    <div class="booking-list">
+        {% for b in my_bookings %}
+        <div class="booking-row booking-row--{{ b.status }}">
+            <div class="booking-row__info">
+                <strong>{{ b.service_name }}</strong>
+                <span class="muted">{{ b.booking_date }} · {{ b.start_time }}–{{ b.end_time }} · {{ b.price }} KM</span>
+                {% if b.note %}<span class="muted">📝 {{ b.note }}</span>{% endif %}
+            </div>
+            <div class="booking-row__actions">
+                <span class="badge badge--{{ b.status }}">
+                    {% if b.status == 'pending' %}Na čekanju
+                    {% elif b.status == 'approved' %}Odobreno
+                    {% else %}Otkazano{% endif %}
+                </span>
+                {% if b.status == 'pending' %}
+                <a href="{{ url_for('client.edit', booking_id=b.id) }}" class="btn btn--outline btn--sm">Izmijeni</a>
+                <form method="POST" action="{{ url_for('client.cancel', booking_id=b.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn--danger btn--sm"
+                            onclick="return confirm('Otkazati termin?')">Otkaži</button>
+                </form>
+                {% elif b.status == 'approved' %}
+                <span class="muted" style="font-size:0.8rem;">Termin je potvrđen</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Booking modal -->
+<div id="bookingModal" class="modal" style="display:none;">
+    <div class="modal__body">
+        <h3>Potvrda termina</h3>
+        <div id="modalInfo" class="modal__info"></div>
+        <div class="field">
+            <label for="modalNote">Napomena <span class="muted">(opciono)</span></label>
+            <textarea id="modalNote" rows="3" placeholder="Npr. kraći fade, alergija na gel..."></textarea>
+        </div>
+        <div class="modal__actions">
+            <button class="btn btn--outline" onclick="closeModal()">Nazad</button>
+            <button class="btn btn--primary" onclick="confirmBooking()">Potvrdi</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let activeForm = null;
+const SVC = {
+    {% for key, svc in services.items() %}
+    '{{ key }}': {name:'{{ svc.name }}', duration:{{ svc.duration }}, price:{{ svc.price }}},
+    {% endfor %}
+};
+
+function openModal(btn) {
+    activeForm = btn.closest('.slot-form');
+    const t = activeForm.querySelector('[name=time]').value;
+    const s = activeForm.querySelector('[name=service]').value;
+    const d = activeForm.querySelector('[name=date]').value;
+    const svc = SVC[s];
+    document.getElementById('modalInfo').innerHTML =
+        '<strong>'+svc.name+'</strong> ('+svc.duration+' min)<br>'+
+        d+' u <strong>'+t+'</strong> · '+svc.price+' KM';
+    document.getElementById('modalNote').value = '';
+    document.getElementById('bookingModal').style.display = 'flex';
+}
+function closeModal() {
+    document.getElementById('bookingModal').style.display = 'none';
+    activeForm = null;
+}
+function confirmBooking() {
+    if (!activeForm) return;
+    const inp = document.createElement('input');
+    inp.type='hidden'; inp.name='note';
+    inp.value=document.getElementById('modalNote').value;
+    activeForm.appendChild(inp);
+    activeForm.submit();
+}
+document.getElementById('bookingModal').addEventListener('click', function(e){
+    if(e.target===this) closeModal();
+});
+</script>
+{% endblock %}
